@@ -14,9 +14,11 @@ import express, {
   type Request,
   type Response,
 } from "express"
+import { pathToFileURL } from "node:url"
 import fs from "node:fs/promises"
 import http from "node:http"
 import https from "node:https"
+import path from "node:path"
 
 type Mode = "development" | "staging" | "production"
 type Options = Partial<{
@@ -320,11 +322,15 @@ export default class Server {
     this.app.use(compression())
     this.app.use(this.base, sirv("./dist/client", { extensions: [] }))
 
-    const getEntry = async () =>
-      (await import(
-        // @ts-expect-error only present after building installing app.
-        "../../../../dist/server/entry-server.js"
-      )) as EntryModule
+    // Resolve the app's built entry from the working directory (the app's
+    // root), like the other build files above. Not relative to this file:
+    // node_modules isn't always inside the app's root (e.g. App Engine
+    // installs it elsewhere and symlinks it in).
+    const entryUrl = pathToFileURL(
+      path.resolve("./dist/server/entry-server.js"),
+    ).href
+
+    const getEntry = async () => (await import(entryUrl)) as EntryModule
 
     return {
       getEntry,
