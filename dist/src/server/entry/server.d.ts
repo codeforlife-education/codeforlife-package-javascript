@@ -4,4 +4,5 @@ export default function server({ App, routes, catchAllRoute, createEmotionCacheO
         html: string;
         head: string;
     };
+    matchesRoute: (path: string) => boolean;
 }>;
