@@ -1,3 +1,11 @@
+# [2.16.0](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.15.11...v2.16.0) (2026-12-01)
+
+
+### Features
+
+* Bump up version ([4e67435](https://github.com/codeforlife-education/codeforlife-package-javascript/commit/4e6743509d3e04fbc849d377b8b62471793aa737))
+* forward requests without an app route to FORWARD_URL ([#99](https://github.com/codeforlife-education/codeforlife-package-javascript/issues/99)) ([0b80ddd](https://github.com/codeforlife-education/codeforlife-package-javascript/commit/0b80ddd88ebca5c2ff9a230b4478ff84503e6a99))
+
 ## [2.15.11](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.15.10...v2.15.11) (2026-11-09)
 
 
