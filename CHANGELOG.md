@@ -1,3 +1,11 @@
+## [2.16.1](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.16.0...v2.16.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Import sort ([49a300f](https://github.com/codeforlife-education/codeforlife-package-javascript/commit/49a300f322e717138bf7bf95418a4101347ed7eb))
+* Node file path ([babc170](https://github.com/codeforlife-education/codeforlife-package-javascript/commit/babc1708b4d54d46ac1eb2b8940de6724ca51623))
+
 # [2.16.0](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.15.11...v2.16.0) (2026-12-01)
 
 
