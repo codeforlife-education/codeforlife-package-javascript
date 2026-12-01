@@ -4,6 +4,8 @@ import f from "express";
 import c from "node:fs/promises";
 import l from "node:http";
 import u from "node:https";
+import v from "node:path";
+import { pathToFileURL as w } from "node:url";
 const d = /* @__PURE__ */ new Set([
   "connection",
   "keep-alive",
@@ -15,7 +17,7 @@ const d = /* @__PURE__ */ new Set([
   "transfer-encoding",
   "upgrade"
 ]);
-class E {
+class D {
   envIsProduction;
   templateHtml;
   hostname;
@@ -31,8 +33,8 @@ class E {
   healthCheckCacheTimeout;
   healthCheckStatusCodes;
   devtoolsWorkspaceUUID;
-  constructor({ mode: s, port: a, base: t, forwardUrl: e } = {}) {
-    this.envIsProduction = process.env.NODE_ENV === "production", this.templateHtml = "", this.hostname = this.envIsProduction ? "0.0.0.0" : "127.0.0.1", this.configFile = "./vite.config.ts", this.mode = s || process.env.MODE || "development", this.port = a || (process.env.PORT ? Number(process.env.PORT) : this.envIsProduction ? 8080 : 5173), this.base = t || process.env.BASE || "", e = e || process.env.FORWARD_URL, e && (this.forwardUrl = new URL(e)), this.app = f(), this.server = l.createServer(this.app), this.cache = new p(), this.healthCheckCacheKey = "health-check", this.healthCheckCacheTimeout = 3e4, this.healthCheckStatusCodes = {
+  constructor({ mode: s, port: a, base: e, forwardUrl: t } = {}) {
+    this.envIsProduction = process.env.NODE_ENV === "production", this.templateHtml = "", this.hostname = this.envIsProduction ? "0.0.0.0" : "127.0.0.1", this.configFile = "./vite.config.ts", this.mode = s || process.env.MODE || "development", this.port = a || (process.env.PORT ? Number(process.env.PORT) : this.envIsProduction ? 8080 : 5173), this.base = e || process.env.BASE || "", t = t || process.env.FORWARD_URL, t && (this.forwardUrl = new URL(t)), this.app = f(), this.server = l.createServer(this.app), this.cache = new p(), this.healthCheckCacheKey = "health-check", this.healthCheckCacheTimeout = 3e4, this.healthCheckStatusCodes = {
       // The app is running normally.
       healthy: 200,
       // The app is performing app-specific initialisation which must
@@ -61,26 +63,26 @@ class E {
     };
   }
   handleHealthCheck(s, a) {
-    let t = this.cache.get(
+    let e = this.cache.get(
       this.healthCheckCacheKey
     );
-    if (t === null) {
-      const e = this.getHealthCheck(s);
-      e.healthStatus !== "healthy" && console.warn(`health check: ${JSON.stringify(e)}`), t = {
+    if (e === null) {
+      const t = this.getHealthCheck(s);
+      t.healthStatus !== "healthy" && console.warn(`health check: ${JSON.stringify(t)}`), e = {
         appId: process.env.APP_ID || "REPLACE_ME",
-        healthStatus: e.healthStatus,
+        healthStatus: t.healthStatus,
         lastCheckedTimestamp: (/* @__PURE__ */ new Date()).toISOString(),
-        additionalInformation: e.additionalInfo,
+        additionalInformation: t.additionalInfo,
         startupTimestamp: (/* @__PURE__ */ new Date()).toISOString(),
         appVersion: process.env.APP_VERSION || "REPLACE_ME",
-        details: e.details || []
+        details: t.details || []
       }, this.cache.put(
         this.healthCheckCacheKey,
-        t,
+        e,
         this.healthCheckCacheTimeout
       );
     }
-    a.status(this.healthCheckStatusCodes[t.healthStatus]).json(t);
+    a.status(this.healthCheckStatusCodes[e.healthStatus]).json(e);
   }
   /**
    * Whether the request should be rendered by the app (as opposed to being
@@ -90,8 +92,8 @@ class E {
    */
   async shouldRender(s, { getEntry: a }) {
     if (s.method !== "GET" && s.method !== "HEAD") return !1;
-    const { matchesRoute: t } = await a();
-    return t ? t(s.path.replace(this.base, "") || "/") : !0;
+    const { matchesRoute: e } = await a();
+    return e ? e(s.path.replace(this.base, "") || "/") : !0;
   }
   /**
    * Forward the request to `this.forwardUrl` and stream the response back.
@@ -106,16 +108,16 @@ class E {
    * returned as-is. Because cookies are set by the response the browser
    * receives from this server, they belong to this server's host.
    */
-  handleForward(s, a, t) {
-    const e = new URL(s.originalUrl, t), o = {};
+  handleForward(s, a, e) {
+    const t = new URL(s.originalUrl, e), o = {};
     Object.entries(s.headers).forEach(([h, i]) => {
       d.has(h) || (o[h] = i);
-    }), o.host = e.host, o["x-forwarded-host"] = s.headers["x-forwarded-host"] ?? s.headers.host, o["x-forwarded-proto"] = s.headers["x-forwarded-proto"] ?? s.protocol, o["x-forwarded-for"] = [
+    }), o.host = t.host, o["x-forwarded-host"] = s.headers["x-forwarded-host"] ?? s.headers.host, o["x-forwarded-proto"] = s.headers["x-forwarded-proto"] ?? s.protocol, o["x-forwarded-for"] = [
       s.headers["x-forwarded-for"],
       s.ip
     ].filter(Boolean).join(", ");
-    const r = (e.protocol === "https:" ? u : l).request(
-      e,
+    const r = (t.protocol === "https:" ? u : l).request(
+      t,
       { method: s.method, headers: o },
       (h) => {
         a.status(h.statusCode ?? 502), Object.entries(h.headers).forEach(([i, n]) => {
@@ -124,17 +126,17 @@ class E {
       }
     );
     r.on("error", (h) => {
-      console.error(`Failed to forward request to ${e.href}.`, h), a.headersSent ? a.destroy(h) : a.status(502).end();
+      console.error(`Failed to forward request to ${t.href}.`, h), a.headersSent ? a.destroy(h) : a.status(502).end();
     }), s.pipe(r);
   }
-  async handleServeHtml(s, a, { getRenderAndTemplate: t, onServeError: e }) {
+  async handleServeHtml(s, a, { getRenderAndTemplate: e, onServeError: t }) {
     try {
-      const o = s.originalUrl.replace(this.base, ""), [r, h] = await t(o), i = await r(o), n = h.replace("<!--app-head-->", i.head ?? "").replace("<!--app-html-->", i.html ?? "");
+      const o = s.originalUrl.replace(this.base, ""), [r, h] = await e(o), i = await r(o), n = h.replace("<!--app-head-->", i.head ?? "").replace("<!--app-html-->", i.html ?? "");
       a.status(200).set({ "Content-Type": "text/html" }).send(n);
     } catch (o) {
       if (o instanceof Error) {
         console.error(o.stack);
-        const r = e(o);
+        const r = t(o);
         a.status(500).end(r);
       }
     }
@@ -144,28 +146,27 @@ class E {
     if (this.envIsProduction)
       a.status(404).json({});
     else {
-      const t = process.env.LOCAL_WORKSPACE_PATH;
-      let e, o;
-      t ? (e = 200, o = {
+      const e = process.env.LOCAL_WORKSPACE_PATH;
+      let t, o;
+      e ? (t = 200, o = {
         workspace: {
           uuid: this.devtoolsWorkspaceUUID,
-          root: t
+          root: e
         }
-      }) : (e = 404, o = { error: "Local workspace path not configured." }), a.status(e).json(o);
+      }) : (t = 404, o = { error: "Local workspace path not configured." }), a.status(t).json(o);
     }
   }
   async setUpProduction() {
     const s = (await import("compression")).default, a = (await import("sirv")).default;
     this.templateHtml = await c.readFile("./dist/client/index.html", "utf-8"), this.app.use(s()), this.app.use(this.base, a("./dist/client", { extensions: [] }));
-    const t = async () => await import(
-      // @ts-expect-error only present after building installing app.
-      "../../../../dist/server/entry-server.js"
-    );
+    const e = w(
+      v.resolve("./dist/server/entry-server.js")
+    ).href, t = async () => await import(e);
     return {
       getEntry: t,
       getRenderAndTemplate: async () => {
-        const { render: e } = await t(), o = this.templateHtml;
-        return [e, o];
+        const { render: o } = await t(), r = this.templateHtml;
+        return [o, r];
       },
       onServeError: () => {
       }
@@ -189,51 +190,51 @@ class E {
       mode: this.mode
     });
     this.app.use(a.middlewares);
-    const t = async () => await a.ssrLoadModule("/src/entry-server.tsx");
+    const e = async () => await a.ssrLoadModule("/src/entry-server.tsx");
     return {
-      getEntry: t,
-      getRenderAndTemplate: async (e) => {
-        const { render: o } = await t();
+      getEntry: e,
+      getRenderAndTemplate: async (t) => {
+        const { render: o } = await e();
         let r = await c.readFile("./index.html", "utf-8");
-        return r = await a.transformIndexHtml(e, r), [o, r];
+        return r = await a.transformIndexHtml(t, r), [o, r];
       },
-      onServeError: (e) => (a.ssrFixStacktrace(e), e.stack)
+      onServeError: (t) => (a.ssrFixStacktrace(t), t.stack)
     };
   }
   async run() {
     const s = this.envIsProduction ? await this.setUpProduction() : await this.setUpDevelopment();
-    this.app.get("/health-check", (t, e) => {
-      this.handleHealthCheck(t, e);
+    this.app.get("/health-check", (e, t) => {
+      this.handleHealthCheck(e, t);
     }), this.app.get(
       "/.well-known/appspecific/com.chrome.devtools.json",
-      (t, e) => {
-        this.handleChromeDevTools(t, e);
+      (e, t) => {
+        this.handleChromeDevTools(e, t);
       }
     );
     const a = this.forwardUrl;
     a && this.app.use(
-      async (t, e, o) => {
+      async (e, t, o) => {
         try {
-          await this.shouldRender(t, s) ? o() : this.handleForward(t, e, a);
+          await this.shouldRender(e, s) ? o() : this.handleForward(e, t, a);
         } catch (r) {
           o(r);
         }
       }
-    ), this.app.get("/{*splat}", async (t, e) => {
-      await this.handleServeHtml(t, e, s);
+    ), this.app.get("/{*splat}", async (e, t) => {
+      await this.handleServeHtml(e, t, s);
     }), this.server.listen(this.port, this.hostname, () => {
-      let t = `Server started.
+      let e = `Server started.
 url: http://${this.hostname}:${this.port}
 environment: ${process.env.NODE_ENV}
 `;
-      this.forwardUrl && (t += `forwarding unmatched requests to: ${this.forwardUrl}
-`), this.envIsProduction || (t += `mode: ${this.mode}
+      this.forwardUrl && (e += `forwarding unmatched requests to: ${this.forwardUrl}
+`), this.envIsProduction || (e += `mode: ${this.mode}
 config file: ${this.configFile}
-`), console.log(t);
+`), console.log(e);
     });
   }
 }
 export {
-  E as default
+  D as default
 };
 //# sourceMappingURL=server.es.js.map
