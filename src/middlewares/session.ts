@@ -12,7 +12,7 @@ export const logoutMiddleware: Middleware =
 
     // The backend should delete these cookie upon calling the logout endpoint.
     // However, as a precaution, we also delete the session cookies in case the
-    // backend fails to delete the cookies.
+    // backend fails to delete them.
     if (isAction(action) && action.type === "session/logout") {
       logout()
     }
