@@ -9,7 +9,11 @@
  * https://github.com/remix-run/react-router/tree/main/examples/ssr
  */
 
-import { StaticRouter } from "react-router"
+import {
+  StaticRouter,
+  createRoutesFromElements,
+  matchRoutes,
+} from "react-router"
 import { StrictMode } from "react"
 import createEmotionServer from "@emotion/server/create-instance"
 import fs from "node:fs/promises"
@@ -58,5 +62,20 @@ export default async function server({
     }
   }
 
-  return { render }
+  // The app's own routes, excluding the catch-all route (which matches
+  // everything). Used by the server to decide which requests to render and
+  // which to forward (see `Server`'s `forwardUrl` option).
+  const appRoutes = createRoutesFromElements(routes)
+
+  /**
+   * Whether the given path matches one of the app's own routes.
+   *
+   * @param path The URL's path (without the query string or hash).
+   * @returns Whether the app has a route for the path.
+   */
+  function matchesRoute(path: string) {
+    return Boolean(matchRoutes(appRoutes, path)?.length)
+  }
+
+  return { render, matchesRoute }
 }

@@ -218,10 +218,10 @@
     "js-cookie": "3.0.7",
     "memory-cache": "0.2.0",
     "qs": "6.17.1",
-    "react": "19.1.1",
-    "react-dom": "19.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-redux": "9.2.0",
-    "react-router": "8.3.0",
+    "react-router": "8.5.3",
     "sirv": "3.0.2",
     "yup": "1.7.1"
   },
