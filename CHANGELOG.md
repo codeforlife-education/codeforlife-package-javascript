@@ -1,3 +1,10 @@
+# [2.17.0](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.16.1...v2.17.0) (2026-12-03)
+
+
+### Features
+
+* Screentime and API error dialogs ([17f6378](https://github.com/codeforlife-education/codeforlife-package-javascript/commit/17f637808261b08f1960a2a9368c9c7485a05f8f))
+
 ## [2.16.1](https://github.com/codeforlife-education/codeforlife-package-javascript/compare/v2.16.0...v2.16.1) (2026-12-01)
 
 
