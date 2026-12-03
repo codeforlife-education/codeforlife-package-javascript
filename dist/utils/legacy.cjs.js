@@ -1,0 +1,2 @@
+"use strict";Object.defineProperty(exports,Symbol.toStringTag,{value:"Module"});const n={login:{teacher:"/login/teacher/",student:"/login/student/",indy:"/login/independent/"},home:"/",resetSessionTime:"/user/reset_session_time/",resetScreentimeWarning:"/user/reset_screentime_warning/"};function t(e){window.location.assign(e)}async function i(e){await fetch(e,{credentials:"same-origin"})}exports.getLegacy=i;exports.legacyPaths=n;exports.navigateToLegacy=t;
+//# sourceMappingURL=legacy.cjs.js.map

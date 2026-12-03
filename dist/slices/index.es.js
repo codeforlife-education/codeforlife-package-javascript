@@ -1,21 +1,19 @@
-import { buildCreateSlice as n, asyncThunkCreator as t } from "@reduxjs/toolkit";
+import { c as t } from "../apiStatus-B8pCNQRn.js";
+import { a as d, b as u, r as p, e as S, d as m, s as I } from "../apiStatus-B8pCNQRn.js";
 import i from "../utils/cookies.es.js";
-const c = n({
-  creators: { asyncThunk: t }
-});
-function l(s) {
-  const r = {
+function n(s) {
+  const o = {
     isLoggedIn: !!i.get(s)
   };
-  return c({
+  return t({
     name: "session",
-    initialState: r,
+    initialState: o,
     reducers: (e) => ({
-      login: e.reducer((o) => {
-        o.isLoggedIn = !0;
+      login: e.reducer((r) => {
+        r.isLoggedIn = !0;
       }),
-      logout: e.reducer((o) => {
-        o.isLoggedIn = !1;
+      logout: e.reducer((r) => {
+        r.isLoggedIn = !1;
       })
     }),
     selectors: {
@@ -24,7 +22,13 @@ function l(s) {
   });
 }
 export {
-  l as createSessionSlice,
-  c as createSlice
+  d as apiStatusSlice,
+  u as clearApiError,
+  n as createSessionSlice,
+  t as createSlice,
+  p as recordServerRequest,
+  S as selectApiError,
+  m as selectLastServerRequestAt,
+  I as setApiError
 };
 //# sourceMappingURL=index.es.js.map
