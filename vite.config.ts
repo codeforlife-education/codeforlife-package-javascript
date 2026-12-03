@@ -97,6 +97,7 @@ const viteConfig = defineConfig({
         "utils/cookies.ts",
         "utils/form.ts",
         "utils/general.ts",
+        "utils/legacy.ts",
         "utils/location.ts",
         "utils/object.ts",
         "utils/router.ts",

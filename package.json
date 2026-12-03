@@ -133,6 +133,11 @@
       "import": "./dist/utils/general.es.js",
       "require": "./dist/utils/general.cjs.js"
     },
+    "./utils/legacy": {
+      "types": "./dist/utils/legacy.d.ts",
+      "import": "./dist/utils/legacy.es.js",
+      "require": "./dist/utils/legacy.cjs.js"
+    },
     "./utils/location": {
       "types": "./dist/utils/location.d.ts",
       "import": "./dist/utils/location.es.js",
